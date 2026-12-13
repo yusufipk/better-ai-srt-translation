@@ -549,7 +549,7 @@ async function addFiles(filesPromise) {
 
     const read = await Promise.all(accepted.map(async ({ file, path, key }) => {
         try {
-            return { file, path, key, content: await file.text() };
+            return { file, path, key, content: decodeSubtitle(new Uint8Array(await file.arrayBuffer())) };
         } catch (error) {
             return { file, path, key, error };
         }
