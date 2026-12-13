@@ -804,13 +804,14 @@ function restoreJob(job, message) {
 
 function parseSRT(content) {
     const blocks = [];
-    const lines = content.split('\n');
+    const lines = content.split('\n').map(line => line.trim()).filter(Boolean);
     let currentBlock = null;
 
     for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
+        const line = lines[i];
 
-        if (/^\d+$/.test(line)) {
+        // Digits are a block number only before a timing line; "1984" can be subtitle text.
+        if (/^\d+$/.test(line) && lines[i + 1]?.includes('-->')) {
             if (currentBlock) {
                 blocks.push(currentBlock);
             }
@@ -821,7 +822,7 @@ function parseSRT(content) {
             };
         } else if (currentBlock && line.includes('-->')) {
             currentBlock.timestamp = line;
-        } else if (currentBlock && line !== '') {
+        } else if (currentBlock) {
             currentBlock.text.push(line);
         }
     }

@@ -18,6 +18,16 @@ test('parses CRLF SRT files and preserves multiline subtitle text', () => {
     ]);
 });
 
+test('keeps subtitle lines that are only digits as text', () => {
+    const srt = '1\n00:00:01,000 --> 00:00:02,000\n1984\n\n2\n00:00:03,000 --> 00:00:04,000\nFlight\n815\nis late in\n10';
+    const blocks = parseSRT(srt);
+    assert.deepEqual(blocks.map((block) => block.index), [1, 2]);
+    assert.deepEqual(blocks.map((block) => block.text), [['1984'], ['Flight', '815', 'is late in', '10']]);
+    assert.equal(blocksToSRT(blocks), srt);
+    // No blank line between a digits-only line and the next block's number.
+    assert.deepEqual(parseSRT(srt.replace('\n\n', '\n')), blocks);
+});
+
 test('creates sentence-aware chunks without losing blocks', () => {
     const blocks = [1, 2, 3, 4].map((index) => ({
         index,

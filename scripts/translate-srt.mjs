@@ -65,17 +65,17 @@ export function chatCompletionsUrl(baseUrl) {
 
 export function parseSRT(content) {
     const blocks = [];
-    const lines = content.split(/\r?\n/);
+    const lines = content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     let currentBlock = null;
 
-    for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (/^\d+$/.test(line)) {
+    for (const [i, line] of lines.entries()) {
+        // Digits are a block number only before a timing line; "1984" can be subtitle text.
+        if (/^\d+$/.test(line) && lines[i + 1]?.includes('-->')) {
             if (currentBlock) blocks.push(currentBlock);
             currentBlock = { index: Number.parseInt(line, 10), timestamp: '', text: [] };
         } else if (currentBlock && line.includes('-->')) {
             currentBlock.timestamp = line;
-        } else if (currentBlock && line !== '') {
+        } else if (currentBlock) {
             currentBlock.text.push(line);
         }
     }
