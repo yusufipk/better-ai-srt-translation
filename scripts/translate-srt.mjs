@@ -5,9 +5,12 @@
 // keep them in sync.
 
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+
+const { decodeSubtitle } = createRequire(import.meta.url)('../src/decode.js');
 
 const DEFAULT_MODEL_GEMINI = 'gemini-3.1-flash-lite';
 const DEFAULT_MODEL_OPENROUTER = 'google/gemini-3.1-flash-lite';
@@ -550,7 +553,7 @@ async function main() {
 
     let totalFailed = 0;
     for (const inputFile of inputFiles) {
-        const blocks = parseSRT(await readFile(inputFile, 'utf8'));
+        const blocks = parseSRT(decodeSubtitle(await readFile(inputFile)));
         if (blocks.length === 0) {
             console.warn(`Skipping ${path.basename(inputFile)}: no subtitle blocks found`);
             continue;

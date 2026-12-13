@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { MAX_LINE_CHARS, wrapSRT } = require('../src/wrap.js');
+const { decodeSubtitle } = require('../src/decode.js');
 
 function printHelp() {
     console.log(`Usage:
@@ -68,7 +69,7 @@ async function main() {
     // Files are independent and small, so they are read and written at once.
     await Promise.all(args.files.map(async file => {
         try {
-            const wrapped = wrapSRTFile(await readFile(file, 'utf8'), args.maxChars);
+            const wrapped = wrapSRTFile(decodeSubtitle(await readFile(file)), args.maxChars);
             if (wrapped === null) {
                 console.log(`${file}: no line over ${args.maxChars} characters, left as it is`);
                 return;
