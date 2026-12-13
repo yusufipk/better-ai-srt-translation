@@ -37,7 +37,7 @@ function visibleLength(text) {
     return Array.from(text.replace(TAGS, '').replace(/[\u200E\u200F\u202A-\u202E]|\p{M}/gu, '')).length;
 }
 
-// A line of only digits would read as a block number when the file is loaded again.
+// A line of only digits can be mistaken for a block number by an SRT parser.
 function isNumberLine(line) {
     return /^\d+$/.test(line);
 }
@@ -122,8 +122,8 @@ function wrapSubtitleLines(lines, maxChars = MAX_LINE_CHARS) {
 }
 
 // Applies wrapSubtitleLines to an SRT whose blocks are separated by one
-// blank line. It splits on that instead of calling parseSRT, which would read
-// a line of digits as a new block. Text starts after the line with "-->", so a
+// blank line. It splits on that instead of calling parseSRT, which needs
+// a number before every timing line. Text starts after the line with "-->", so a
 // missing or extra index line does not shift it, and a block without timing
 // stays as it is. Arabic and Persian lines carry bidi marks per line, so those
 // are stripped before wrapping and put back on every new line.
