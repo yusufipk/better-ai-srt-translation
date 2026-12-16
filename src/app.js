@@ -1739,7 +1739,7 @@ function mergeShortSubtitles(blocks, maxCombinedWords = 15, maxCombinedChars = 8
         
         const currentTextJoined = currentBlock.text.join(' ');
         const endsWithPunctuation = /[.!?]['"]*$/.test(currentTextJoined.trim());
-        const startsWithCapital = /^[A-Z]/.test(nextTextJoined.trim());
+        const startsWithCapital = /^\p{Lu}/u.test(nextTextJoined.trim());
         const isContinuingSentence = !endsWithPunctuation && !startsWithCapital;
         
         if (isNextShort && isContinuingSentence) {
